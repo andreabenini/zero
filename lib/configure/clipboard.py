@@ -37,3 +37,25 @@ METHOD_POLL     = "poll"      # neither, so ask once a second
 WATCH_PROBE_TIMEOUT  = 1.0
 IMPORT_PROBE_TIMEOUT = 15.0
 
+
+# Install the bridge and return the autostart lines that launch it
+def setup_clipboard(config_dir, mode):
+    if mode != 'nested':
+        _remove(config_dir, BRIDGE)
+        _remove(config_dir, DOORBELL)
+        return []
+    _require_binaries()
+    outer_wl = os.environ.get('WAYLAND_DISPLAY', '')
+    outer_x  = os.environ.get('DISPLAY', '')
+    if not outer_wl:
+        _abort("Nested mode needs a Wayland session to nest inside, but WAYLAND_DISPLAY is not set")
+    method = _pick_method(outer_wl, outer_x)
+    bridge_path = _install(config_dir, BRIDGE)
+    if method == METHOD_DOORBELL:
+        _install(config_dir, DOORBELL)
+    else:
+        _remove(config_dir, DOORBELL)
+    print(f"- Clipboard sharing enabled ({_describe(method)})")
+    return _autostart_lines(bridge_path, outer_wl, outer_x, method)
+
+
