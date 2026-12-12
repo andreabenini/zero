@@ -59,3 +59,11 @@ def setup_clipboard(config_dir, mode):
     return _autostart_lines(bridge_path, outer_wl, outer_x, method)
 
 
+# Which route can this outer session actually support
+def _pick_method(outer_wl, outer_x):
+    if _outer_can_be_watched(outer_wl):
+        return METHOD_WAYLAND
+    if outer_x and _doorbell_importable():
+        return METHOD_DOORBELL
+    return METHOD_POLL
+
