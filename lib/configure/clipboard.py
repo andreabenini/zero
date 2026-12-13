@@ -81,3 +81,15 @@ def _outer_can_be_watched(outer_wl):
     except (OSError, subprocess.SubprocessError) as e:
         log_error(f"Clipboard watch probe failed: {e}")
         return False
+
+
+# The doorbell needs GTK through introspection. Importing does not open a
+# display, so this is safe to run before we know the X session is usable
+def _doorbell_importable():
+    probe = "import gi; gi.require_version('Gtk', '3.0'); from gi.repository import Gtk, Gdk"
+    try:
+        result = subprocess.run([sys.executable, "-c", probe], capture_output=True, timeout=IMPORT_PROBE_TIMEOUT)
+        return result.returncode == 0
+    except (OSError, subprocess.SubprocessError) as e:
+        log_error(f"Clipboard doorbell probe failed: {e}")
+        return False
