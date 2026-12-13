@@ -67,3 +67,17 @@ def _pick_method(outer_wl, outer_x):
         return METHOD_DOORBELL
     return METHOD_POLL
 
+
+# wl-paste --watch blocks forever when the compositor exposes a data control
+# protocol, and exits at once when it does not. Timing out is therefore the
+# success case, which reads backwards but is the cheapest reliable probe
+def _outer_can_be_watched(outer_wl):
+    env = dict(os.environ, WAYLAND_DISPLAY=outer_wl)
+    try:
+        subprocess.run(["wl-paste", "--watch", "true"], env=env, capture_output=True, timeout=WATCH_PROBE_TIMEOUT)
+        return False
+    except subprocess.TimeoutExpired:
+        return True
+    except (OSError, subprocess.SubprocessError) as e:
+        log_error(f"Clipboard watch probe failed: {e}")
+        return False
