@@ -93,3 +93,12 @@ def _doorbell_importable():
     except (OSError, subprocess.SubprocessError) as e:
         log_error(f"Clipboard doorbell probe failed: {e}")
         return False
+
+
+# Content cannot move without these, so a nested launch stops rather than
+# starting a session where copy and paste silently does nothing
+def _require_binaries():
+    missing = [b for b in REQUIRED_BINARIES if shutil.which(b) is None]
+    if missing:
+        _abort(f"Clipboard sharing needs {' and '.join(missing)}, install the wl-clipboard package")
+
