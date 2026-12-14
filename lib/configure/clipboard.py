@@ -102,3 +102,31 @@ def _require_binaries():
     if missing:
         _abort(f"Clipboard sharing needs {' and '.join(missing)}, install the wl-clipboard package")
 
+
+# Copy a script into the profile directory and make it executable there.
+#
+# The sources stay non-executable in the project so nobody is tempted to run
+# them by hand, and the copy carries the same banner as the other generated
+# files because from the profile directory it behaves like one
+def _install(config_dir, name):
+    src = LIB_DIR / name
+    dst = config_dir / name
+    if not src.exists():
+        _abort(f"Clipboard script missing from the project: {src}")
+    lines = src.read_text().split('\n')
+    shebang, body = (lines[0], lines[1:]) if lines and lines[0].startswith('#!') else ('', lines)
+    # The source opens its own comment block right after the shebang, so drop
+    # that line and let the banner run straight into it
+    if body and body[0].strip() == '#':
+        body = body[1:]
+    banner = [
+        "#",
+        f"# Auto-generated copy of {name} - DO NOT EDIT MANUALLY",
+        "# Replaced on every nested launch, changes made here are lost",
+        "#",
+    ]
+    out = ([shebang] if shebang else []) + banner + body
+    dst.write_text('\n'.join(out))
+    os.chmod(dst, 0o755)
+    print(f"- Generated {dst}")
+    return dst
