@@ -153,3 +153,15 @@ def _autostart_lines(bridge_path, outer_wl, outer_x, method):
     ]
 
 
+def _describe(method):
+    return {
+        METHOD_WAYLAND:  "watching the outer compositor directly",
+        METHOD_DOORBELL: "outer compositor hides the clipboard, using an X selection listener",
+        METHOD_POLL:     "outer compositor cannot be watched, polling once a second",
+    }.get(method, method)
+
+
+def _abort(message):
+    log_error(message)
+    print(f"Error: {message}")
+    sys.exit(1)
