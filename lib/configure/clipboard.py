@@ -130,3 +130,12 @@ def _install(config_dir, name):
     os.chmod(dst, 0o755)
     print(f"- Generated {dst}")
     return dst
+
+
+# Standalone profiles keep no clipboard scripts at all
+def _remove(config_dir, name):
+    stale = config_dir / name
+    if stale.exists():
+        stale.unlink()
+        print(f"- Removed {stale}")
+
