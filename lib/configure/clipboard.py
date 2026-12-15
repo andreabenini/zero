@@ -139,3 +139,17 @@ def _remove(config_dir, name):
         stale.unlink()
         print(f"- Removed {stale}")
 
+
+# The outer display names are only knowable out here, because configurator.py
+# runs in the outer session and labwc rewrites both for everything it starts
+def _autostart_lines(bridge_path, outer_wl, outer_x, method):
+    return [
+        f"# Clipboard sharing with the outer session ({_describe(method)})",
+        f"ZERO_OUTER_WAYLAND_DISPLAY={shlex.quote(outer_wl)} \\",
+        f"ZERO_OUTER_DISPLAY={shlex.quote(outer_x)} \\",
+        f"ZERO_CLIPBOARD_METHOD={shlex.quote(method)} \\",
+        f"{shlex.quote(str(bridge_path))} &",
+        "",
+    ]
+
+
