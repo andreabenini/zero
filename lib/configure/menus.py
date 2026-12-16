@@ -38,3 +38,10 @@ FUZZEL_FLAGS = {
         'y-margin': ("--y-margin", False),
     },
 }
+
+# Close any fuzzel menu that is already open before opening a new one.
+#
+# Over a real window, focus-follows-mouse moves keyboard focus and fuzzel exits by itself.
+# The panel is a layer-shell surface, it never takes keyboard focus, so an open menu survives hovering or clicking the
+# panel and we end up with two menus stacked. Waybar has no hover event, click is the earliest we can act
+DISMISS_OPEN_MENU = "pkill -x fuzzel"
