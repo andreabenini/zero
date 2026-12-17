@@ -78,3 +78,20 @@ def parse_setup_menu(config_dir):
     except Exception as e:
         log_error(f"Failed to parse setup.xml: {e}")
         return []
+
+
+# Parse apps-menu.ini and return the fuzzel arguments string.
+# The Apps menu is fuzzel in launcher mode, it reads the installed .desktop
+# files itself, so there is no item list here, only appearance and placement
+def parse_apps_menu(config_dir):
+    apps_menu_ini = config_dir / "apps-menu.ini"
+    if not apps_menu_ini.exists():
+        return ""
+    try:
+        config = configparser.ConfigParser()
+        config.read(apps_menu_ini)
+        return " ".join(_build_fuzzel_args(config))
+    except Exception as e:
+        log_error(f"Failed to parse apps-menu.ini: {e}")
+        return ""
+
