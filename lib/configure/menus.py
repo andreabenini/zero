@@ -57,3 +57,24 @@ DISMISS_OPEN_MENU = "pkill -x fuzzel"
 # one is open, and it takes a second click to open a different menu
 def toggle_menu_command(command):
     return f"{DISMISS_OPEN_MENU} || {command}"
+
+
+# Parse setup.xml and return list of (label, command) tuples
+def parse_setup_menu(config_dir):
+    setup_xml = config_dir / "setup.xml"
+    if not setup_xml.exists():
+        return []
+    try:
+        tree = ET.parse(setup_xml)
+        root = tree.getroot()
+        items = []
+        # Find all item elements with label and Execute action
+        for item in root.findall('.//item[@label]'):
+            label = item.get('label')
+            action = item.find('action[@name="Execute"]')
+            if action is not None and action.get('command'):
+                items.append((label, action.get('command')))
+        return items
+    except Exception as e:
+        log_error(f"Failed to parse setup.xml: {e}")
+        return []
