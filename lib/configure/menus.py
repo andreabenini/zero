@@ -95,3 +95,23 @@ def parse_apps_menu(config_dir):
         log_error(f"Failed to parse apps-menu.ini: {e}")
         return ""
 
+
+# Parse power-menu.ini and return (items, fuzzel_args)
+#
+# @return tuple: (items_list, fuzzel_args_string)
+#                   items_list:          list of (label, command) tuples
+#                   fuzzel_args_string:  string of fuzzel command-line arguments
+def parse_power_menu(config_dir, mode):
+    power_menu_ini = config_dir / "power-menu.ini"
+    if not power_menu_ini.exists():
+        return ([], "")
+    try:
+        config = configparser.ConfigParser()
+        config.optionxform = str            # Keep labels verbatim, don't lowercase them
+        config.read(power_menu_ini)
+        items       = _parse_menu_items(config, mode)
+        fuzzel_args = _build_fuzzel_args(config)
+        return (items, " ".join(fuzzel_args))
+    except Exception as e:
+        log_error(f"Failed to parse power-menu.ini: {e}")
+        return ([], "")
