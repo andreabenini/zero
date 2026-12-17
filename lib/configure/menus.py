@@ -45,3 +45,15 @@ FUZZEL_FLAGS = {
 # The panel is a layer-shell surface, it never takes keyboard focus, so an open menu survives hovering or clicking the
 # panel and we end up with two menus stacked. Waybar has no hover event, click is the earliest we can act
 DISMISS_OPEN_MENU = "pkill -x fuzzel"
+
+
+# Make a menu button toggle instead of always opening.
+#
+# pkill exits 0 when it closed a menu, so `||` swallows that click and the menu stays closed.
+# It exits 1 when nothing was open, and the menu opens. A `;` here would close and immediately
+# reopen the menu on the same spot, which looks like the button did nothing.
+#
+# pkill can't tell which fuzzel menu is on screen, so a click on any menu button closes whichever
+# one is open, and it takes a second click to open a different menu
+def toggle_menu_command(command):
+    return f"{DISMISS_OPEN_MENU} || {command}"
