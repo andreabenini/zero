@@ -115,3 +115,13 @@ def parse_power_menu(config_dir, mode):
     except Exception as e:
         log_error(f"Failed to parse power-menu.ini: {e}")
         return ([], "")
+
+
+# Read menu items. A mode specific section replaces [items] entirely when present
+def _parse_menu_items(config, mode):
+    mode_section = f"items.{mode}"
+    section = mode_section if mode_section in config else 'items'
+    if section not in config:
+        return []
+    return [(label, command) for label, command in config[section].items()]
+
