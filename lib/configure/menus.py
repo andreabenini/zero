@@ -125,3 +125,20 @@ def _parse_menu_items(config, mode):
         return []
     return [(label, command) for label, command in config[section].items()]
 
+
+# Translate appearance sections into fuzzel command line flags
+def _build_fuzzel_args(config):
+    args = []
+    for section, mapping in FUZZEL_FLAGS.items():
+        if section not in config:
+            continue
+        values = config[section]
+        for key, (flag, quoted) in mapping.items():
+            if key in values:
+                args.append(f"{flag}='{values[key]}'" if quoted else f"{flag}={values[key]}")
+    # Dmenu section is a boolean switch rather than a value
+    if 'dmenu' in config:
+        dmenu = config['dmenu']
+        if dmenu.get('exit-immediately-if-empty', '').lower() in ['yes', 'true', '1']:
+            args.append("--exit-immediately-if-empty")
+    return args
