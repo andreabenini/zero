@@ -142,3 +142,18 @@ def _build_fuzzel_args(config):
         if dmenu.get('exit-immediately-if-empty', '').lower() in ['yes', 'true', '1']:
             args.append("--exit-immediately-if-empty")
     return args
+
+
+# Build a fuzzel dmenu shell command that runs the chosen item's command
+def build_menu_command(items, fuzzel_args=""):
+    labels = [label for label, _ in items]
+    menu_string = "\\n".join(labels)
+    fuzzel_cmd = f"echo -e '{menu_string}' | fuzzel --dmenu --lines={len(labels)}"
+    if fuzzel_args:
+        fuzzel_cmd = f"{fuzzel_cmd} {fuzzel_args}"
+    on_click = f"{fuzzel_cmd} | {{ read choice; case \"$choice\" in "
+    for label, command in items:
+        on_click += f'"{label}") {command};;' if command else f'"{label}") ;;'
+    on_click += " esac; }"
+    # A pipeline binds tighter than `||`, so the whole menu pipeline is what gets skipped
+    return toggle_menu_command(on_click)
