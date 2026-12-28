@@ -26,3 +26,34 @@ def generate_waybar(config, config_dir, mode):
     _generate_panels(config, config_dir, mode)
 
 
+# Write one waybar config and stylesheet per panel
+def _generate_panels(config, config_dir, mode):
+    panels_config = config.get('panels', [])
+    if not isinstance(panels_config, list):
+        log_error("panels must be a list")
+        print("Error: panels must be a list")
+        return
+    if not panels_config:
+        print("Warning: panels is empty, no waybar configs generated")
+        return
+    for panel in panels_config:
+        if not isinstance(panel, dict):
+            log_error(f"Skipping invalid panel entry: {panel}")
+            continue
+        # Require name field, it decides the generated file names
+        panel_name = panel.get('name')
+        if not panel_name:
+            log_error("Panel missing 'name' field, skipping")
+            print("Warning: Panel missing 'name' field, skipping")
+            continue
+        ensure_panel_style(config_dir, panel_name)
+        align  = validate_alignment(panel.get('align', 'top'))
+        parsed = parse_widgets(panel)
+        waybar_config = build_panel_config(parsed, align, config_dir, mode)
+        waybar_dir = config_dir / "waybar"
+        waybar_dir.mkdir(exist_ok=True)
+        with open(waybar_dir / f"config-{panel_name}", 'w') as f:
+            json.dump(waybar_config, f, indent=2)
+        print(f"- Generated waybar config: config-{panel_name}")
+        generate_spacer_css(config_dir, panel_name, parsed)
+
