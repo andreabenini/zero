@@ -66,3 +66,26 @@ def validate_alignment(align):
         return 'top'
     return align
 
+
+# Build the waybar JSON for a single panel from its parsed widget list
+def build_panel_config(parsed, align, config_dir, mode):
+    modules_left, modules_right, resolved = place_widgets(parsed)
+    waybar_config = {
+        "layer": "top",
+        "position": align,
+        "height": PANEL_HEIGHT,
+        "modules-left": modules_left,
+        "modules-center": [],
+        "modules-right": modules_right,
+    }
+    # Ask each widget for its module definition. A builder returning None means
+    # the widget can't work, so its module id is dropped from the panel as well
+    ctx = {'config_dir': config_dir, 'mode': mode}
+    for name, options, module_id, builder in resolved:
+        definition = builder(options, ctx)
+        if definition is None:
+            waybar_config["modules-left"]  = [m for m in waybar_config["modules-left"]  if m != module_id]
+            waybar_config["modules-right"] = [m for m in waybar_config["modules-right"] if m != module_id]
+            continue
+        waybar_config[module_id] = definition
+    return waybar_config
