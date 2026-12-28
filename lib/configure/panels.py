@@ -57,3 +57,12 @@ def _generate_panels(config, config_dir, mode):
         print(f"- Generated waybar config: config-{panel_name}")
         generate_spacer_css(config_dir, panel_name, parsed)
 
+
+# Validate panel alignment, return valid value or default to top
+def validate_alignment(align):
+    if align not in VALID_ALIGNMENTS:
+        log_error(f"Invalid panel alignment: {align}, using default 'top'")
+        print(f"Warning: Invalid panel alignment '{align}', using 'top'")
+        return 'top'
+    return align
+
