@@ -27,3 +27,17 @@ def seed_profile(config_dir, yaml_path, force=False):
     print(f"- Seeded config.yaml from {yaml_path}")
 
 
+# Wipe an existing profile and put the supplied config.yaml back in it.
+# The yaml is copied out first because it often lives inside the directory
+# about to be deleted - that is the upgrade-in-place case
+def _rebuild(config_dir, yaml_path):
+    tmp_dir  = Path(tempfile.mkdtemp(prefix="zero-profile-"))
+    tmp_yaml = tmp_dir / "config.yaml"
+    try:
+        shutil.copy2(yaml_path, tmp_yaml)
+        shutil.rmtree(config_dir)
+        config_dir.mkdir(parents=True)
+        shutil.copy2(tmp_yaml, config_dir / "config.yaml")
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
