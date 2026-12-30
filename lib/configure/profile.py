@@ -41,3 +41,23 @@ def _rebuild(config_dir, yaml_path):
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
+
+# Ask before wiping an existing profile
+# --force skips the question, and a non-interactive stdin is a refusal rather than a guess, 
+# so an unattended run never hangs and never destroys anything on its own
+def _confirm(config_dir, force):
+    if force:
+        return True
+    if not sys.stdin.isatty():
+        print(f"\nDirectory: '{config_dir}'\n    Already exists, and confirmation is impossible: stdin is not a terminal.")
+        print("    Pass --force to rebuild it without being asked.\n")
+        return False
+    print(f"\nDirectory: '{config_dir}'\n    Do you want to rebuild this profile ?")
+    print("    This means wiping the dir and seeding it with the config.yaml you supplied\n")
+    try:
+        reply = input("Do you want to continue ? (y/N): ")
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+    print()
+    return reply.strip() in ('y', 'Y')
