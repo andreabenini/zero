@@ -12,3 +12,10 @@ from .autostart import generate_autostart, generate_shutdown
 
 # Generates labwc configuration from user's config directory
 class ConfigGenerator:
+    # Class Constructor
+    def __init__(self, config_dir, mode, yaml_path=None, force=False):
+        self.config_dir = config_dir
+        self.config     = None
+        self.mode       = mode
+        self.yaml_path  = yaml_path
+        self.force      = force
