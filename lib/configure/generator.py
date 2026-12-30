@@ -8,3 +8,7 @@ from .rcxml     import update_rc_xml
 from .panels    import generate_waybar
 from .tmpdir    import prepare_tmpdir
 from .autostart import generate_autostart, generate_shutdown
+
+
+# Generates labwc configuration from user's config directory
+class ConfigGenerator:
