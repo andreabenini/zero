@@ -13,3 +13,11 @@ SPACER_MARKER = '/* Spacer widgets */'
 DEFAULT_SPACER_WIDTH = 100
 
 
+# Ensure panel has a style file, copy from defaults if missing
+def ensure_panel_style(config_dir, panel_name):
+    waybar_dir = config_dir / "waybar"
+    waybar_dir.mkdir(exist_ok=True)
+    style_file = waybar_dir / f"style-{panel_name}.css"
+    if not style_file.exists():
+        shutil.copy2(DEFAULTS_DIR / "waybar" / "style.css", style_file)
+        print(f"  Copied style from defaults: style-{panel_name}.css")
