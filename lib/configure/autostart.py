@@ -64,3 +64,17 @@ def _background_lines(config):
         f"# ERROR: Image not found: {bg_value}",
         f"swaybg -c '#1a1a1a' &  # fallback"
     ]
+
+
+# Auto-inject resolution setting as first startup program (invisible to user)
+def _resolution_lines(config):
+    resolution = config.get('screen', {}).get('resolution', '1024x768')
+    return [
+        f"# Auto-generated: Set resolution to {resolution}",
+        'OUTPUT=$(wlr-randr 2>&1 | grep -o "^[^ ]*" | head -n1)',
+        'if [ -n "$OUTPUT" ]; then',
+        '    # Try native mode first (standalone), fallback to custom mode (nested)',
+        f'    (wlr-randr --output "$OUTPUT" --mode {resolution} 2>/dev/null || \\',
+        f"     wlr-randr --output \"$OUTPUT\" --custom-mode {resolution}) >> '{log_path()}' 2>&1 &",
+        'fi'
+    ]
