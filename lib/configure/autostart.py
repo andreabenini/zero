@@ -27,3 +27,18 @@ def generate_autostart(config, config_dir, mode):
         f.write('\n'.join(lines) + '\n')
     os.chmod(autostart_file, 0o755)
     print(f"- Generated {autostart_file}")
+
+
+# Generate the shutdown script, which labwc runs as the session ends.
+# It runs on a clean exit only - Super+Q, the power menu and Ctrl+C all qualify,
+# but SIGKILL and a power cut do not, so nothing may depend on it having run.
+# The startup wipe in tmpdir.prepare_tmpdir() is what actually guarantees a clean
+# scratch directory
+def generate_shutdown(config_dir):
+    lines = ["#!/bin/bash", "# Auto-generated - DO NOT EDIT MANUALLY", ""]
+    lines += shutdown_lines(config_dir)
+    shutdown_file = config_dir / "shutdown"
+    with open(shutdown_file, 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+    os.chmod(shutdown_file, 0o755)
+    print(f"- Generated {shutdown_file}")
