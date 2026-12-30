@@ -42,3 +42,25 @@ def generate_shutdown(config_dir):
         f.write('\n'.join(lines) + '\n')
     os.chmod(shutdown_file, 0o755)
     print(f"- Generated {shutdown_file}")
+
+
+# swaybg command for the desktop background
+def _background_lines(config):
+    bg = config.get('background', {})
+    bg_type  = bg.get('type', 'color')
+    bg_value = bg.get('value', '#1a1a1a')
+    if bg_type == 'color':
+        return [f"swaybg -c '{bg_value}' &"]
+    if bg_type != 'image':
+        return []
+    if Path(bg_value).exists() or bg_value.startswith('/'):
+        return [f"swaybg -i '{bg_value}' &"]
+    # Try relative to project root
+    img_path = PROJECT_ROOT / bg_value
+    if img_path.exists():
+        return [f"swaybg -i '{img_path}' &"]
+    log_error(f"Background image not found: {bg_value}")
+    return [
+        f"# ERROR: Image not found: {bg_value}",
+        f"swaybg -c '#1a1a1a' &  # fallback"
+    ]
