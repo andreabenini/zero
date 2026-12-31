@@ -78,3 +78,21 @@ def _resolution_lines(config):
         f"     wlr-randr --output \"$OUTPUT\" --custom-mode {resolution}) >> '{log_path()}' 2>&1 &",
         'fi'
     ]
+
+
+# One waybar instance per panel
+def _panel_lines(config, config_dir):
+    if 'panels' not in config:
+        return []
+    panels_config = config.get('panels', [])
+    if not isinstance(panels_config, list) or not panels_config:
+        return []
+    lines = ["# Panels"]
+    for panel in panels_config:
+        if isinstance(panel, dict) and 'name' in panel:
+            panel_name = panel['name']
+            config_path = config_dir / "waybar" / f"config-{panel_name}"
+            style_path  = config_dir / "waybar" / f"style-{panel_name}.css"
+            lines.append(f"waybar -c '{config_path}' -s '{style_path}' &")
+    lines.append("")
+    return lines
