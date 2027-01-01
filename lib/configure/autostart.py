@@ -96,3 +96,27 @@ def _panel_lines(config, config_dir):
             lines.append(f"waybar -c '{config_path}' -s '{style_path}' &")
     lines.append("")
     return lines
+
+
+# User's startup programs from config.yaml
+def _startup_lines(config):
+    # `or []` and not a get() default: config.get('startup', []) hands back the
+    # None of an empty `startup:` section, because the key is there. Normally
+    # _apply_defaults has already turned that into a list, and this is here so
+    # the function does not depend on having been called after it
+    startup = config.get('startup') or []
+    if not isinstance(startup, list):
+        log_error(f"startup must be a list, got {type(startup)}")
+        startup = ['foot']
+    lines = []
+    for program in startup:
+        if not isinstance(program, str):
+            log_error(f"Skipping invalid startup entry: {program}")
+            continue
+        # Simple validation - check if command exists
+        cmd = program.split()[0] if program else ''
+        if cmd and shutil.which(cmd) is None:
+            log_error(f"Program not found: {cmd}")
+            lines.append(f"# WARNING: {cmd} not found")
+        lines.append(f"{program} &")
+    return lines
